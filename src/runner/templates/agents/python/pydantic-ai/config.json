@@ -19,8 +19,8 @@
         "value": "fallback",
         "overrides": {
           "modelOverrides": {
-            "request": "fallback:gpt-4o-mini-bad-model-name,gpt-5-nano",
-            "response": "openai/gpt-5-nano*"
+            "request": "fallback:gpt-4o-mini-bad-model-name,gpt-6-luna",
+            "response": "openai/gpt-6-luna*"
           }
         }
       }
