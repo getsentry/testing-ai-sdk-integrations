@@ -31,6 +31,7 @@ export interface AgentProbeInput extends LlmProbeInput {
 	tools?: AgentToolInput[];
 }
 
+const llmModel = "gpt-6-luna";
 const assistant = "You are a helpful assistant. Respond briefly.";
 const capitalQuestion = "What is the capital of France?";
 const longPattern =
@@ -41,7 +42,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 	"llm.baseline": {
 		calls: [
 			{
-				model: "gpt-5-nano",
+				model: llmModel,
 				messages: [
 					{ role: "system", content: assistant },
 					{ role: "user", content: capitalQuestion },
@@ -52,14 +53,14 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 	"llm.multi_turn": {
 		calls: [
 			{
-				model: "gpt-5-nano",
+				model: llmModel,
 				messages: [
 					{ role: "system", content: assistant },
 					{ role: "user", content: capitalQuestion },
 				],
 			},
 			{
-				model: "gpt-5-nano",
+				model: llmModel,
 				messages: [
 					{ role: "system", content: assistant },
 					{ role: "user", content: capitalQuestion },
@@ -68,7 +69,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 				],
 			},
 			{
-				model: "gpt-5-nano",
+				model: llmModel,
 				messages: [
 					{ role: "system", content: assistant },
 					{ role: "user", content: capitalQuestion },
@@ -99,7 +100,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 	"llm.conversation": {
 		calls: [
 			{
-				model: "gpt-5-nano",
+				model: llmModel,
 				conversationId: "assessment-conversation-a",
 				messages: [
 					{ role: "system", content: assistant },
@@ -107,7 +108,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 				],
 			},
 			{
-				model: "gpt-5-nano",
+				model: llmModel,
 				conversationId: "assessment-conversation-b",
 				messages: [
 					{ role: "system", content: "You are a math tutor." },
@@ -115,7 +116,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 				],
 			},
 			{
-				model: "gpt-5-nano",
+				model: llmModel,
 				conversationId: "assessment-conversation-a",
 				messages: [
 					{ role: "system", content: assistant },
@@ -125,7 +126,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 				],
 			},
 			{
-				model: "gpt-5-nano",
+				model: llmModel,
 				conversationId: "assessment-conversation-b",
 				messages: [
 					{ role: "system", content: "You are a math tutor." },
