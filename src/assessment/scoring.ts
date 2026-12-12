@@ -93,7 +93,9 @@ function domainForCapability(capability: string): ScoreDomain {
 	if (capability === "provider.error" || capability === "conversation.id") {
 		return "context";
 	}
-	if (capability === "input.trimming") return "data_controls";
+	if (capability === "input.trimming" || capability === "privacy.content") {
+		return "data_controls";
+	}
 	if (capability.startsWith("conventions.")) return "conventions";
 	return "core";
 }

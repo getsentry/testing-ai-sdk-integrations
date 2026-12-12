@@ -6,7 +6,7 @@ const emit = (event) => console.log(`${EVENT_PREFIX}${JSON.stringify(event)}`);
 
 Sentry.init({
   dsn: process.env.SENTRY_DSN,
-  sendDefaultPii: true,
+  sendDefaultPii: {{ (pii != "off") | tojson }},
   tracesSampleRate: 1.0,
   streamGenAiSpans: true,
 });

@@ -14,6 +14,26 @@ const target: AssessmentTargetConfig = {
 	options: { apiStyle: ["chat", "responses"] },
 };
 
+test("PII off is opt-in for Node OpenAI and preserves call modes", () => {
+	const defaults = resolveVariants(target);
+	const privateVariants = resolveVariants(target, { pii: "off" });
+	assert.equal(privateVariants.length, defaults.length);
+	for (const [index, variant] of privateVariants.entries()) {
+		const original = renderAssessmentProgram(target, defaults[index]);
+		assert.match(original.contents, /sendDefaultPii: true/);
+		assert.doesNotMatch(defaults[index].id, /option\.pii/);
+		const rendered = renderAssessmentProgram(target, variant);
+		assert.match(variant.id, /option\.pii=off/);
+		assert.match(rendered.contents, /sendDefaultPii: false/);
+		assert.deepEqual(rendered.probeCallModes, original.probeCallModes);
+	}
+	const other = { ...target, framework: "anthropic" };
+	assert.deepEqual(
+		resolveVariants(other, { pii: "off" }),
+		resolveVariants(other),
+	);
+});
+
 test("streaming and blocking do not create separate variants", () => {
 	const variants = resolveVariants(target);
 	assert.equal(variants.length, 2);

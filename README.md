@@ -46,6 +46,7 @@ npm test -- --type llm
 npm test -- --category agents
 npm test -- --sync
 npm test -- --option apiStyle=responses
+npm test -- render --platform node --framework openai --option pii=off
 npm test -- --probe llm.baseline
 npm test -- --framework openai --framework 'vercel-*' --platform node --quick
 npm test -- -j=4 --verbose
@@ -53,6 +54,8 @@ npm test -- --framework openai --open
 ```
 
 `--platform js` includes Node.js, Next.js, and Cloudflare Workers. Repeat framework, platform, category, or probe filters to match any selected value. `--probe` is a debugging filter and does not add a probe-level report row. Use `--quick` to run one representative variant per target for a faster overview.
+
+For Node.js OpenAI, `--option pii=off` runs the same probes with `sendDefaultPii: false`. Use `render` to preview them offline or `run` to call the provider. The default matrix stays unchanged. A critical finding lists any captured message, system instruction or tool content attributes by name. Their values are removed from report spans. Technical checks, including client span coverage, still apply.
 
 Use local Sentry SDK checkouts with `--sentry-python <path>` or `--sentry-javascript <path>`; see [docs/LOCAL_SENTRY_SDK.md](docs/LOCAL_SENTRY_SDK.md).
 
