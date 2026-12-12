@@ -13,6 +13,13 @@ interface FindingDefinition {
 }
 
 const definitions: Record<string, FindingDefinition> = {
+	"privacy.content.malformed": {
+		id: "privacy.content.malformed",
+		severity: "critical",
+		title: "Content recorded with PII disabled",
+		description:
+			"Span attributes contain message or tool content fields despite recording being disabled.",
+	},
 	"spans.gen_ai.missing": {
 		id: "spans.gen_ai.missing",
 		severity: "critical",

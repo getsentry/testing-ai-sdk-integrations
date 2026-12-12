@@ -6,6 +6,7 @@ import {
 	blockedModelObservations,
 	evaluateModels,
 } from "../evaluation/evaluators/models.js";
+import { evaluatePrivacy } from "../evaluation/evaluators/privacy.js";
 import { evaluateClientSpans } from "../evaluation/evaluators/spans.js";
 import {
 	evaluateConventions,
@@ -83,15 +84,23 @@ function observationsForProbe(
 		spans,
 		input?.calls ?? [],
 	);
+	const recordContent = variant.identity.options.pii !== "off";
 	const telemetry = input
-		? evaluateProbeTelemetry(probe, variant.id, category, spans, input)
+		? evaluateProbeTelemetry(
+				probe,
+				variant.id,
+				category,
+				spans,
+				input,
+				recordContent,
+			)
 		: [];
 	if (input?.expectError) return [...client.observations, ...telemetry];
 	if (!client.clientSpan) {
 		return [
 			...client.observations,
 			...blockedModelObservations(probe, variant.id),
-			...blockedMessageObservations(probe, variant.id),
+			...(recordContent ? blockedMessageObservations(probe, variant.id) : []),
 			...telemetry,
 		];
 	}
@@ -99,7 +108,7 @@ function observationsForProbe(
 		.filter(isClientSpan)
 		.flatMap((span) => [
 			...evaluateModels(probe, variant.id, span, variant.modelOverrides),
-			...evaluateMessages(probe, variant.id, span),
+			...(recordContent ? evaluateMessages(probe, variant.id, span) : []),
 		]);
 	return [...client.observations, ...clientObservations, ...telemetry];
 }
@@ -107,8 +116,14 @@ function observationsForProbe(
 export function evaluateVariant(
 	input: VariantEvaluationInput,
 ): VariantAssessment {
-	const partition = partitionSpansByProbe(input.spans);
+	const privacy =
+		input.variant.identity.options.pii === "off"
+			? evaluatePrivacy(input.variant.id, input.spans)
+			: undefined;
+	const spans = privacy?.spans ?? input.spans;
+	const partition = partitionSpansByProbe(spans);
 	const observations = [
+		...(privacy ? [privacy.observation] : []),
 		...input.probes.flatMap((probe) =>
 			observationsForProbe(
 				probe,
@@ -117,7 +132,7 @@ export function evaluateVariant(
 				partition.byProbe.get(probe.probeId) ?? [],
 			),
 		),
-		...evaluateConventions(input.variant.id, input.spans),
+		...evaluateConventions(input.variant.id, spans),
 		...evaluateUnassignedSpans(input.variant.id, partition.unassigned),
 	];
 	const findings: Finding[] = observations.flatMap((observation) => {
@@ -134,7 +149,7 @@ export function evaluateVariant(
 			observations,
 			findings,
 			runtimeFailures: input.runtimeFailures,
-			spans: input.spans,
+			spans,
 			generatedProgramPath: input.generatedProgramPath,
 			logPath: input.logPath,
 		},

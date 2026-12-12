@@ -33,6 +33,7 @@ export function evaluateProbeTelemetry(
 	category: Category,
 	spans: readonly CapturedSpan[],
 	input: ProbeInput,
+	recordContent = true,
 ): Observation[] {
 	const genAiSpans = spans.filter(isGenAiSpan);
 	if (genAiSpans.length === 0) {
@@ -62,7 +63,7 @@ export function evaluateProbeTelemetry(
 	if (probe.probeId.endsWith("conversation")) {
 		observations.push(...evaluateConversation(probe, variantId, spans, input));
 	}
-	if (probe.probeId.endsWith("long_input")) {
+	if (recordContent && probe.probeId.endsWith("long_input")) {
 		observations.push(...evaluateLongInput(probe, variantId, spans, input));
 	}
 	return observations;

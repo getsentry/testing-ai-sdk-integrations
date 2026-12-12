@@ -289,9 +289,10 @@ function resolveWork(options: CliOptions): TargetWork[] {
 		if (useLocalSentry) {
 			target = { ...target, sentryVersions: ["local"] };
 		}
-		const matchingVariants = resolveVariants(target).filter((variant) =>
-			variantMatches(variant, options),
-		);
+		const matchingVariants = resolveVariants(
+			target,
+			options.optionFilters,
+		).filter((variant) => variantMatches(variant, options));
 		const variants = options.quick
 			? matchingVariants.slice(0, 1)
 			: matchingVariants;

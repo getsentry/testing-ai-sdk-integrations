@@ -46,6 +46,101 @@ function assessmentCall(
 	};
 }
 
+function assessPrivate(spans: CapturedSpan[], probeId = "llm.baseline") {
+	return evaluateVariant({
+		variant: {
+			id: "variant",
+			targetId: "node/llm/openai",
+			identity: {
+				frameworkVersion: "latest",
+				sentryVersion: "latest",
+				options: { pii: "off" },
+			},
+			modelOverrides: {},
+		},
+		category: "llm",
+		probes: [
+			{
+				probeId,
+				status: "completed",
+				callModes: ["blocking"],
+				traceIds: ["trace"],
+				spanIds: ["call", ...spans.map((span) => span.span_id)],
+			},
+		],
+		spans: [
+			assessmentCall("call", `${probeId}:blocking:0`, "blocking"),
+			...spans,
+		],
+		runtimeFailures: [],
+	});
+}
+
+test("PII off accepts technical telemetry without messages or trimming evidence", () => {
+	const span = client("blocking", "call");
+	delete span.data?.["gen_ai.input.messages"];
+	delete span.data?.["gen_ai.output.messages"];
+	span.data = { ...span.data, "gen_ai.usage.total_tokens": 5 };
+	for (const probeId of ["llm.baseline", "llm.long_input"]) {
+		const assessment = assessPrivate([span], probeId);
+		assert.deepEqual(assessment.findings, []);
+		for (const capability of [
+			"privacy.content",
+			"model.request",
+			"tokens.input",
+		]) {
+			assert.equal(
+				assessment.observations.find((item) => item.capability === capability)
+					?.state,
+				"healthy",
+			);
+		}
+	}
+});
+
+test("PII off flags modern and legacy fields by presence without reporting values", () => {
+	const span = client("blocking", "call");
+	const unassigned = {
+		...client("tool"),
+		op: "gen_ai.execute_tool",
+		data: {
+			"gen_ai.tool.call.arguments": { argument: "synthetic-secret" },
+			"gen_ai.tool.input": null,
+			"gen_ai.request.messages": "",
+			"gen_ai.response.tool_calls": [],
+			"gen_ai.response.text": "synthetic-secret",
+		},
+		tags: { "gen_ai.tool.call.result": "synthetic-secret" },
+	};
+	const assessment = assessPrivate([span, unassigned]);
+	const finding = assessment.findings.find(
+		(item) => item.capability === "privacy.content",
+	);
+	assert.equal(finding?.severity, "critical");
+	assert.equal(assessment.health, "broken");
+	assert.deepEqual(
+		finding.occurrences[0].evidence.map((item) => item.attribute).sort(),
+		[
+			"gen_ai.input.messages",
+			"gen_ai.output.messages",
+			...Object.keys(unassigned.data),
+			...Object.keys(unassigned.tags),
+		].sort(),
+	);
+	assert.doesNotMatch(JSON.stringify(assessment), /synthetic-secret|hello/);
+	assert.ok(span.data?.["gen_ai.input.messages"]);
+});
+
+test("PII off does not pass when client spans are missing", () => {
+	const assessment = assessPrivate([]);
+	assert.equal(assessment.health, "broken");
+	assert.equal(
+		assessment.observations.find((item) => item.capability === "privacy.content")
+			?.state,
+		"blocked",
+	);
+});
+
 test("allows multiple client spans for an agent tool loop", () => {
 	const toolProbe: ProbeResult = {
 		probeId: "agent.tools_success",

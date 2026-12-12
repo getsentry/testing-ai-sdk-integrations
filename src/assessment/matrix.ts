@@ -100,6 +100,7 @@ function optionCombinations(options: AssessmentTargetConfig["options"]): Array<{
 
 export function resolveVariants(
 	config: AssessmentTargetConfig,
+	requestedOptions: Readonly<Record<string, string>> = {},
 ): ResolvedVariant[] {
 	const target: TargetIdentity = {
 		platform: config.platform,
@@ -107,6 +108,12 @@ export function resolveVariants(
 		framework: config.framework,
 	};
 	const targetId = createTargetId(target);
+	// Opt in explicitly so scheduled runs retain their IDs and call counts.
+	const options =
+		targetId === "node/llm/openai" && requestedOptions.pii === "off"
+			? { ...config.options, pii: ["off"] }
+			: config.options;
+	const combinations = optionCombinations(options);
 	const variants: ResolvedVariant[] = [];
 
 	for (const frameworkVersion of config.frameworkVersions) {
@@ -115,7 +122,7 @@ export function resolveVariants(
 				"sync",
 				"async",
 			])) {
-				for (const combination of optionCombinations(config.options)) {
+				for (const combination of combinations) {
 					const identity: VariantIdentity = {
 						frameworkVersion,
 						sentryVersion,
