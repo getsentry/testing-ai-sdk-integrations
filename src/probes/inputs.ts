@@ -31,7 +31,7 @@ export interface AgentProbeInput extends LlmProbeInput {
 	tools?: AgentToolInput[];
 }
 
-const llmModel = "gpt-6-luna";
+const probeModel = "gpt-6-luna";
 const assistant = "You are a helpful assistant. Respond briefly.";
 const capitalQuestion = "What is the capital of France?";
 const longPattern =
@@ -42,7 +42,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 	"llm.baseline": {
 		calls: [
 			{
-				model: llmModel,
+				model: probeModel,
 				messages: [
 					{ role: "system", content: assistant },
 					{ role: "user", content: capitalQuestion },
@@ -53,14 +53,14 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 	"llm.multi_turn": {
 		calls: [
 			{
-				model: llmModel,
+				model: probeModel,
 				messages: [
 					{ role: "system", content: assistant },
 					{ role: "user", content: capitalQuestion },
 				],
 			},
 			{
-				model: llmModel,
+				model: probeModel,
 				messages: [
 					{ role: "system", content: assistant },
 					{ role: "user", content: capitalQuestion },
@@ -69,7 +69,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 				],
 			},
 			{
-				model: llmModel,
+				model: probeModel,
 				messages: [
 					{ role: "system", content: assistant },
 					{ role: "user", content: capitalQuestion },
@@ -100,7 +100,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 	"llm.conversation": {
 		calls: [
 			{
-				model: llmModel,
+				model: probeModel,
 				conversationId: "assessment-conversation-a",
 				messages: [
 					{ role: "system", content: assistant },
@@ -108,7 +108,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 				],
 			},
 			{
-				model: llmModel,
+				model: probeModel,
 				conversationId: "assessment-conversation-b",
 				messages: [
 					{ role: "system", content: "You are a math tutor." },
@@ -116,7 +116,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 				],
 			},
 			{
-				model: llmModel,
+				model: probeModel,
 				conversationId: "assessment-conversation-a",
 				messages: [
 					{ role: "system", content: assistant },
@@ -126,7 +126,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 				],
 			},
 			{
-				model: llmModel,
+				model: probeModel,
 				conversationId: "assessment-conversation-b",
 				messages: [
 					{ role: "system", content: "You are a math tutor." },
@@ -140,7 +140,7 @@ const llmProbeInputs: Record<string, LlmProbeInput> = {
 	"llm.long_input": {
 		calls: [
 			{
-				model: "gpt-4o-mini",
+				model: probeModel,
 				messages: [
 					{ role: "system", content: assistant },
 					{
@@ -160,7 +160,7 @@ const agentProbeInputs: Record<string, AgentProbeInput> = {
 	"agent.baseline": {
 		calls: [
 			{
-				model: "gpt-4o-mini",
+				model: probeModel,
 				messages: [
 					{ role: "system", content: assistant },
 					{ role: "user", content: capitalQuestion },
@@ -171,7 +171,7 @@ const agentProbeInputs: Record<string, AgentProbeInput> = {
 	"agent.tools_success": {
 		calls: [
 			{
-				model: "gpt-4o-mini",
+				model: probeModel,
 				messages: [
 					{
 						role: "user",
@@ -208,7 +208,7 @@ const agentProbeInputs: Record<string, AgentProbeInput> = {
 	"agent.tool_error": {
 		calls: [
 			{
-				model: "gpt-4o-mini",
+				model: probeModel,
 				messages: [
 					{
 						role: "user",
@@ -234,22 +234,22 @@ const agentProbeInputs: Record<string, AgentProbeInput> = {
 	"agent.conversation": {
 		calls: [
 			{
-				model: "gpt-4o-mini",
+				model: probeModel,
 				conversationId: "assessment-agent-a",
 				messages: [{ role: "user", content: capitalQuestion }],
 			},
 			{
-				model: "gpt-4o-mini",
+				model: probeModel,
 				conversationId: "assessment-agent-b",
 				messages: [{ role: "user", content: "What is 2 + 2?" }],
 			},
 			{
-				model: "gpt-4o-mini",
+				model: probeModel,
 				conversationId: "assessment-agent-a",
 				messages: [{ role: "user", content: "What about Germany?" }],
 			},
 			{
-				model: "gpt-4o-mini",
+				model: probeModel,
 				conversationId: "assessment-agent-b",
 				messages: [{ role: "user", content: "What about 3 + 3?" }],
 			},
@@ -258,7 +258,7 @@ const agentProbeInputs: Record<string, AgentProbeInput> = {
 	"agent.long_input": {
 		calls: [
 			{
-				model: "gpt-4o-mini",
+				model: probeModel,
 				messages: [
 					{
 						role: "user",

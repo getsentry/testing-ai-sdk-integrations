@@ -25,8 +25,8 @@
         "value": "openai",
         "overrides": {
           "modelOverrides": {
-            "request": "openai/gpt-4o-mini",
-            "response": "openai/gpt-4o-mini*"
+            "request": "openai/gpt-6-luna",
+            "response": "openai/gpt-6-luna*"
           }
         }
       },
